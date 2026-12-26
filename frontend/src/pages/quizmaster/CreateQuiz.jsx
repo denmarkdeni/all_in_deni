@@ -197,27 +197,18 @@ const CreateQuiz = () => {
   };
 
   return (
-    <div
-      className="min-h-screen transition-all duration-700 ease-in-out px-3 sm:px-4 py-12 sm:py-16 md:py-24"
-      style={{
-        background: `linear-gradient(135deg,
-          var(--bg-gradient-start),
-          var(--bg-gradient-mid),
-          var(--bg-gradient-end)
-        )`,
-      }}
-    >
-      <div className="max-w-4xl mx-auto">
-        <div className="mb-6 flex items-center gap-4">
+    <div className="app-page app-page-form">
+      <div>
+        <div className="page-head">
           <ActionButton
             variant="secondary"
             onClick={() => navigate("/quizmaster/dashboard")}
-            className="w-auto px-4"
+            className="w-auto shrink-0"
           >
             <FaArrowLeft className="inline mr-2" />
             Back
           </ActionButton>
-          <h1 className="text-2xl sm:text-3xl font-bold" style={{ color: "var(--text-color)" }}>
+          <h1 className="page-title">
             Create New Quiz
           </h1>
         </div>
@@ -229,7 +220,7 @@ const CreateQuiz = () => {
             </h2>
             <div className="space-y-4">
               <div>
-                <label className="block mb-2 text-sm font-medium" style={{ color: "var(--text-color)" }}>
+                <label className="field-label">
                   Quiz Title *
                 </label>
                 <input
@@ -238,13 +229,12 @@ const CreateQuiz = () => {
                   value={quizData.title}
                   onChange={handleInputChange}
                   required
-                  className="w-full px-4 py-2 rounded-lg border border-indigo-400/40 bg-white/10 dark:bg-black/10 focus:outline-none focus:ring-2 focus:ring-indigo-500"
-                  style={{ color: "var(--text-color)" }}
+                  className="field"
                 />
               </div>
 
               <div>
-                <label className="block mb-2 text-sm font-medium" style={{ color: "var(--text-color)" }}>
+                <label className="field-label">
                   Description
                 </label>
                 <textarea
@@ -252,14 +242,13 @@ const CreateQuiz = () => {
                   value={quizData.description}
                   onChange={handleInputChange}
                   rows="3"
-                  className="w-full px-4 py-2 rounded-lg border border-indigo-400/40 bg-white/10 dark:bg-black/10 focus:outline-none focus:ring-2 focus:ring-indigo-500"
-                  style={{ color: "var(--text-color)" }}
+                  className="field"
                 />
               </div>
 
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                 <div>
-                  <label className="block mb-2 text-sm font-medium" style={{ color: "var(--text-color)" }}>
+                  <label className="field-label">
                     Batch *
                   </label>
                   <select
@@ -267,7 +256,7 @@ const CreateQuiz = () => {
                     value={quizData.batch}
                     onChange={handleInputChange}
                     required
-                    className="w-full px-4 py-2 rounded-lg border border-indigo-400/40 bg-white/10 dark:bg-black/10 focus:outline-none focus:ring-2 focus:ring-indigo-500"
+                    className="field"
                     style={{ color: "var(--text-color)" }}
                   >
                     <option value="">Select Batch</option>
@@ -280,7 +269,7 @@ const CreateQuiz = () => {
                 </div>
 
                 <div>
-                  <label className="block mb-2 text-sm font-medium" style={{ color: "var(--text-color)" }}>
+                  <label className="field-label">
                     Duration (minutes) *
                   </label>
                   <input
@@ -290,7 +279,7 @@ const CreateQuiz = () => {
                     onChange={handleInputChange}
                     min="1"
                     required
-                    className="w-full px-4 py-2 rounded-lg border border-indigo-400/40 bg-white/10 dark:bg-black/10 focus:outline-none focus:ring-2 focus:ring-indigo-500"
+                    className="field"
                     style={{ color: "var(--text-color)" }}
                   />
                 </div>
@@ -298,7 +287,7 @@ const CreateQuiz = () => {
 
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                 <div>
-                  <label className="block mb-2 text-sm font-medium" style={{ color: "var(--text-color)" }}>
+                  <label className="field-label">
                     Start Date (Optional)
                   </label>
                   <input
@@ -306,13 +295,13 @@ const CreateQuiz = () => {
                     name="start_date"
                     value={quizData.start_date}
                     onChange={handleInputChange}
-                    className="w-full px-4 py-2 rounded-lg border border-indigo-400/40 bg-white/10 dark:bg-black/10 focus:outline-none focus:ring-2 focus:ring-indigo-500"
+                    className="field"
                     style={{ color: "var(--text-color)" }}
                   />
                 </div>
 
                 <div>
-                  <label className="block mb-2 text-sm font-medium" style={{ color: "var(--text-color)" }}>
+                  <label className="field-label">
                     End Date (Optional)
                   </label>
                   <input
@@ -320,7 +309,7 @@ const CreateQuiz = () => {
                     name="end_date"
                     value={quizData.end_date}
                     onChange={handleInputChange}
-                    className="w-full px-4 py-2 rounded-lg border border-indigo-400/40 bg-white/10 dark:bg-black/10 focus:outline-none focus:ring-2 focus:ring-indigo-500"
+                    className="field"
                     style={{ color: "var(--text-color)" }}
                   />
                 </div>
@@ -330,14 +319,14 @@ const CreateQuiz = () => {
 
           {/* Questions */}
           <div className="mb-6">
-            <div className="flex justify-between items-center mb-4">
+            <div className="page-head">
               <h2 className="text-xl font-semibold" style={{ color: "var(--text-color)" }}>
                 Questions
               </h2>
               <ActionButton
                 variant="secondary"
                 onClick={addQuestion}
-                className="w-auto px-4"
+                className="w-full sm:w-auto shrink-0"
               >
                 <FaPlus className="inline mr-2" />
                 Add Question
@@ -363,7 +352,7 @@ const CreateQuiz = () => {
 
                 <div className="space-y-4">
                   <div>
-                    <label className="block mb-2 text-sm font-medium" style={{ color: "var(--text-color)" }}>
+                    <label className="field-label">
                       Question Text *
                     </label>
                     <textarea
@@ -371,17 +360,17 @@ const CreateQuiz = () => {
                       onChange={(e) => handleQuestionChange(qIndex, "question_text", e.target.value)}
                       required
                       rows="2"
-                      className="w-full px-4 py-2 rounded-lg border border-indigo-400/40 bg-white/10 dark:bg-black/10 focus:outline-none focus:ring-2 focus:ring-indigo-500"
+                      className="field"
                       style={{ color: "var(--text-color)" }}
                     />
                   </div>
 
                   <div>
-                    <label className="block mb-2 text-sm font-medium" style={{ color: "var(--text-color)" }}>
+                    <label className="field-label">
                       Options *
                     </label>
                     {question.options.map((option, oIndex) => (
-                      <div key={oIndex} className="flex items-center gap-2 mb-2">
+                      <div key={oIndex} className="option-row">
                         <input
                           type="radio"
                           name={`correct_${qIndex}`}
@@ -394,8 +383,7 @@ const CreateQuiz = () => {
                           value={option}
                           onChange={(e) => handleOptionChange(qIndex, oIndex, e.target.value)}
                           placeholder={`Option ${oIndex + 1}`}
-                          className="flex-1 px-4 py-2 rounded-lg border border-indigo-400/40 bg-white/10 dark:bg-black/10 focus:outline-none focus:ring-2 focus:ring-indigo-500"
-                          style={{ color: "var(--text-color)" }}
+                          className="field"
                         />
                         {question.options.length > 2 && (
                           <button
@@ -418,7 +406,7 @@ const CreateQuiz = () => {
                   </div>
 
                   <div>
-                    <label className="block mb-2 text-sm font-medium" style={{ color: "var(--text-color)" }}>
+                    <label className="field-label">
                       Points
                     </label>
                     <input
@@ -426,8 +414,7 @@ const CreateQuiz = () => {
                       value={question.points}
                       onChange={(e) => handleQuestionChange(qIndex, "points", parseInt(e.target.value) || 1)}
                       min="1"
-                      className="w-24 px-4 py-2 rounded-lg border border-indigo-400/40 bg-white/10 dark:bg-black/10 focus:outline-none focus:ring-2 focus:ring-indigo-500"
-                      style={{ color: "var(--text-color)" }}
+                      className="field field-points"
                     />
                   </div>
                 </div>
@@ -435,7 +422,7 @@ const CreateQuiz = () => {
             ))}
           </div>
 
-          <div className="flex gap-4">
+          <div className="action-row">
             <ActionButton
               variant="secondary"
               onClick={() => navigate("/quizmaster/dashboard")}

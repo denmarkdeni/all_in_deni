@@ -1,5 +1,4 @@
 import React, { useState, useEffect } from "react";
-import ThemeToggle from "../../components/ThemeToggle";
 import AuthInput from "../../components/auth/AuthInput";
 import AuthCard from "../../components/auth/AuthCard";
 import PrimaryButton from "../../components/ui/PrimaryButton";
@@ -57,25 +56,10 @@ const Register = () => {
   };
 
   return (
-    <div
-      className="min-h-screen flex items-center justify-center transition-all duration-700 ease-in-out p-4 "
-      style={{
-        background: `linear-gradient(135deg,
-          var(--bg-gradient-start),
-          var(--bg-gradient-mid),
-          var(--bg-gradient-end)
-        )`,
-      }}
-    >
+    <div className="app-page app-page-center">
 
       <AuthCard>
-        <h2 
-          className="text-3xl font-bold text-center mb-6 
-                     bg-clip-text text-transparent
-                     bg-gradient-to-r from-indigo-500 via-purple-500 to-pink-500
-                     animate-fadeIn"
-          style={{ animationDelay: "0.2s", animationFillMode: "both" }}
-        >
+        <h2 className="auth-title text-center mb-6 animate-fadeIn">
           Create Account
         </h2>
 

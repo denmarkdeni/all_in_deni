@@ -10,7 +10,9 @@ quizlist page should have the reusable same theme from our project.  --ok
 
 5.make reports for quiz results like export in excel.
 
-6.deploy this web app.
+6.deploy this web app. -- not now
+
+7. dashboard real data - ok
 --------------------------------------------------------------
 
 Your Deployment Flow (React + Django + MongoDB)
@@ -59,3 +61,4 @@ Your Deployment Flow (React + Django + MongoDB)
     7️⃣ Domain + HTTPS
     Point domain → server IP
     Install SSL (HTTPS)
+

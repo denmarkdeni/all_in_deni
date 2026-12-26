@@ -161,16 +161,7 @@ const TakeQuiz = () => {
 
   if (loading) {
     return (
-      <div
-        className="min-h-screen flex items-center justify-center transition-all duration-700 ease-in-out px-4"
-        style={{
-          background: `linear-gradient(135deg,
-            var(--bg-gradient-start),
-            var(--bg-gradient-mid),
-            var(--bg-gradient-end)
-          )`,
-        }}
-      >
+      <div className="app-page app-page-center">
         <DashboardCard>
           <p style={{ color: "var(--text-color)" }}>Loading quiz...</p>
         </DashboardCard>
@@ -184,20 +175,11 @@ const TakeQuiz = () => {
 
   if (submitted && result) {
     return (
-      <div
-        className="min-h-screen transition-all duration-700 ease-in-out px-3 sm:px-4 py-12 sm:py-16 md:py-24"
-        style={{
-          background: `linear-gradient(135deg,
-            var(--bg-gradient-start),
-            var(--bg-gradient-mid),
-            var(--bg-gradient-end)
-          )`,
-        }}
-      >
+      <div className="app-page app-page-form">
         <div className="max-w-4xl mx-auto">
           <DashboardCard className="text-center">
             <FaCheckCircle className="text-6xl text-green-500 mx-auto mb-4" />
-            <h2 className="text-3xl font-bold mb-4" style={{ color: "var(--text-color)" }}>
+            <h2 className="page-title mb-4">
               Quiz Submitted Successfully!
             </h2>
             <div className="space-y-4 mb-6">
@@ -210,7 +192,7 @@ const TakeQuiz = () => {
                 </p>
               </div>
             </div>
-            <div className="flex gap-4 justify-center">
+            <div className="action-row">
               <ActionButton
                 variant="secondary"
                 onClick={() => navigate("/quizmaster/quizzes")}
@@ -233,45 +215,34 @@ const TakeQuiz = () => {
   const totalQuestions = quiz.questions.length;
 
   return (
-    <div
-      className="min-h-screen transition-all duration-700 ease-in-out px-3 sm:px-4 py-12 sm:py-16 md:py-24"
-      style={{
-        background: `linear-gradient(135deg,
-          var(--bg-gradient-start),
-          var(--bg-gradient-mid),
-          var(--bg-gradient-end)
-        )`,
-      }}
-    >
+    <div className="app-page app-page-form">
       <div className="max-w-4xl mx-auto">
         {/* Header */}
         <div className="mb-6">
-          <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 mb-4">
-            <div>
-              <h1 className="text-2xl sm:text-3xl font-bold mb-2" style={{ color: "var(--text-color)" }}>
+          <div className="page-head">
+            <div className="min-w-0 flex-1">
+              <h1 className="page-title">
                 {quiz.title}
               </h1>
               {quiz.description && (
-                <p className="opacity-70" style={{ color: "var(--text-color)" }}>
+                <p className="page-kicker">
                   {quiz.description}
                 </p>
               )}
             </div>
             {timeRemaining !== null && (
-              <div className="flex items-center gap-2 px-4 py-2 rounded-lg bg-red-500/20">
-                <FaClock className="text-red-500" />
-                <span className="font-bold text-red-500">
-                  {formatTime(timeRemaining)}
-                </span>
+              <div className="quiz-timer">
+                <FaClock />
+                <span>{formatTime(timeRemaining)}</span>
               </div>
             )}
           </div>
 
-          <div className="flex items-center gap-4">
+          <div className="page-head">
             <ActionButton
               variant="secondary"
               onClick={() => navigate("/quizmaster/quizzes")}
-              className="w-auto px-4"
+              className="w-auto shrink-0"
             >
               <FaArrowLeft className="inline mr-2" />
               Back
@@ -304,11 +275,7 @@ const TakeQuiz = () => {
                 {question.options.map((option, oIndex) => (
                   <label
                     key={oIndex}
-                    className={`flex items-center gap-3 p-3 rounded-lg cursor-pointer transition-all
-                      ${answers[qIndex] === oIndex
-                        ? "bg-indigo-500/30 border-2 border-indigo-500"
-                        : "bg-white/10 dark:bg-black/10 border-2 border-transparent hover:bg-white/20 dark:hover:bg-black/20"
-                      }`}
+                    className={`option-choice ${answers[qIndex] === oIndex ? "is-selected" : ""}`}
                   >
                     <input
                       type="radio"
@@ -326,7 +293,7 @@ const TakeQuiz = () => {
         </div>
 
         {/* Submit Button */}
-        <div className="flex gap-4">
+        <div className="action-row">
           <ActionButton
             variant="secondary"
             onClick={() => navigate("/quizmaster/quizzes")}

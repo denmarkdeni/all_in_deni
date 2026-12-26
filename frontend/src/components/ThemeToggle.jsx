@@ -1,5 +1,4 @@
-// src/components/ThemeToggle.jsx
-import React, { useEffect, useState } from "react";
+import { useEffect, useState } from "react";
 import { BsMoon, BsSun } from "react-icons/bs";
 
 export default function ThemeToggle() {
@@ -18,13 +17,10 @@ export default function ThemeToggle() {
 
   return (
     <button
+      type="button"
       onClick={toggleTheme}
-      className="fixed top-4 right-4 z-50 p-3 rounded-full text-lg 
-                bg-white/40 dark:bg-black/30 hover:cursor-pointer
-                border border-gray-300 dark:border-gray-700
-                text-black dark:text-white
-                backdrop-blur-md transition-all duration-300
-                hover:scale-110"
+      className="theme-toggle"
+      aria-label={theme === "light" ? "Switch to dark theme" : "Switch to light theme"}
     >
       {theme === "light" ? <BsMoon /> : <BsSun />}
     </button>

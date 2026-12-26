@@ -171,16 +171,7 @@ const ViewResults = () => {
 
   if (loading) {
     return (
-      <div
-        className="min-h-screen flex items-center justify-center transition-all duration-700 ease-in-out px-4"
-        style={{
-          background: `linear-gradient(135deg,
-            var(--bg-gradient-start),
-            var(--bg-gradient-mid),
-            var(--bg-gradient-end)
-          )`,
-        }}
-      >
+      <div className="app-page app-page-center">
         <DashboardCard>
           <p style={{ color: "var(--text-color)" }}>Loading results...</p>
         </DashboardCard>
@@ -189,27 +180,18 @@ const ViewResults = () => {
   }
 
   return (
-    <div
-      className="min-h-screen transition-all duration-700 ease-in-out px-3 sm:px-4 py-12 sm:py-16 md:py-24"
-      style={{
-        background: `linear-gradient(135deg,
-          var(--bg-gradient-start),
-          var(--bg-gradient-mid),
-          var(--bg-gradient-end)
-        )`,
-      }}
-    >
+    <div className="app-page">
       <div className="max-w-6xl mx-auto">
-        <div className="mb-6 flex items-center gap-4">
+        <div className="page-head">
           <ActionButton
             variant="secondary"
             onClick={() => navigate("/quizmaster/dashboard")}
-            className="w-auto px-4"
+            className="w-auto shrink-0"
           >
             <FaArrowLeft className="inline mr-2" />
             Back
           </ActionButton>
-          <h1 className="text-2xl sm:text-3xl font-bold" style={{ color: "var(--text-color)" }}>
+          <h1 className="page-title">
             {viewMode === "quiz" ? (quizTitle || "Quiz Results") : "Batch Results"}
           </h1>
         </div>
@@ -223,7 +205,7 @@ const ViewResults = () => {
             <select
               value={selectedBatch}
               onChange={handleBatchChange}
-              className="w-full sm:w-auto px-4 py-2 rounded-lg border border-indigo-400/40 bg-white/10 dark:bg-black/10 focus:outline-none focus:ring-2 focus:ring-indigo-500"
+              className="field field-auto"
               style={{ color: "var(--text-color)" }}
             >
               <option value="">All Batches</option>
@@ -247,13 +229,13 @@ const ViewResults = () => {
               <DashboardCard key={result.id || index}>
                 <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
                   <div className="flex-1">
-                    <div className="flex items-center gap-3 mb-2">
+                    <div className="result-id mb-2">
                       <FaUser className="opacity-70" style={{ color: "var(--text-color)" }} />
                       <h3 className="text-lg font-semibold" style={{ color: "var(--text-color)" }}>
                         {result.student_username}
                       </h3>
                       {result.batch && (
-                        <span className="text-sm opacity-70 px-2 py-1 rounded bg-indigo-500/20" style={{ color: "var(--text-color)" }}>
+                        <span className="chip">
                           Batch: {result.batch}
                         </span>
                       )}

@@ -41,4 +41,6 @@ urlpatterns = [
 
     # Batch-wise Results (Admin)
     path('results/batch/', views.get_batch_results, name='get_batch_results'),
+
+    path('dashboard/stats/',views.dashboard_stats,name='dashboard_stats'),
 ]

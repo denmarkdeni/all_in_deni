@@ -17,6 +17,8 @@ import {
   FaLayerGroup
 } from "react-icons/fa";
 
+import api from "../../api/client";
+
 const QuizDashboard = () => {
   const navigate = useNavigate();
   const [user, setUser] = useState(null);
@@ -29,34 +31,34 @@ const QuizDashboard = () => {
   });
 
   useEffect(() => {
-    // Get user from localStorage
     const username = localStorage.getItem("username");
-    const role = localStorage.getItem("role");
-    
-    if (username) {
-      setUser(username);
-      // Set userType based on role from backend
-      if (role.toLowerCase() === "admin") {
-        setUserType("admin");
-        // Admin stats
-        setStats({
-          quizzesCompleted: 0,
-          averageScore: 0,
-          totalQuizzes: 12,
-          rank: null,
-        });
-      } else {
-        setUserType("student");
-        // Student stats
-        setStats({
-          quizzesCompleted: 5,
-          averageScore: 85,
-          totalQuizzes: 10,
-          rank: 3,
-        });
-      }
-    }
-  }, []);
+    setUser(username);
+    if (!username) return;
+
+    const fetchStats = async () => {
+        try {
+            const response = await api.get(
+                `/quizmaster/dashboard/stats/?username=${encodeURIComponent(username)}`
+            );
+            const data = await response.data;
+            console.log(data);
+            if (data.success) {
+                setUserType(
+                    data.role.toUpperCase() === "ADMIN"
+                        ? "admin"
+                        : "student"
+                );
+
+                setStats(data.stats);
+            }
+
+        } catch (error) {
+            console.error("Dashboard API error:", error);
+        }
+    };
+
+    fetchStats();
+}, []);
 
   const handleStartQuiz = () => {
     navigate("/quizmaster/quizzes");
@@ -132,16 +134,7 @@ const QuizDashboard = () => {
 
   if (!user) {
     return (
-      <div
-        className="min-h-screen flex items-center justify-center transition-all duration-700 ease-in-out px-4"
-        style={{
-          background: `linear-gradient(135deg,
-            var(--bg-gradient-start),
-            var(--bg-gradient-mid),
-            var(--bg-gradient-end)
-          )`,
-        }}
-      >
+      <div className="app-page app-page-center">
         <DashboardCard>
           <p style={{ color: "var(--text-color)" }}>Please log in to access the dashboard.</p>
         </DashboardCard>
@@ -150,27 +143,13 @@ const QuizDashboard = () => {
   }
 
   return (
-    <div
-      className="min-h-screen transition-all duration-700 ease-in-out px-3 sm:px-4 py-12 sm:py-16 md:py-24"
-      style={{
-        background: `linear-gradient(135deg,
-          var(--bg-gradient-start),
-          var(--bg-gradient-mid),
-          var(--bg-gradient-end)
-        )`,
-      }}
-    >
+    <div className="app-page">
       <div className="max-w-7xl mx-auto">
         {/* Header Section */}
         <div className="mb-6 sm:mb-8 animate-fadeIn">
           <div className="flex flex-col md:flex-row md:items-center md:justify-between gap-4">
             <div className="flex-1 min-w-0">
-              <h1 
-                className="text-2xl sm:text-3xl md:text-4xl lg:text-5xl font-extrabold mb-2
-                           bg-clip-text text-transparent
-                           bg-gradient-to-r from-indigo-500 via-purple-500 to-pink-500
-                           break-words"
-              >
+              <h1 className="page-title mb-2">
                 Welcome back, {user}!
               </h1>
               <p 
@@ -209,15 +188,15 @@ const QuizDashboard = () => {
                 <StatCard
                   icon={<FaBook />}
                   title="Quizzes Completed"
-                  value={stats.quizzesCompleted}
-                  subtitle={`of ${stats.totalQuizzes} available`}
+                  value={stats.quizzes_attempted}
+                  subtitle={`of ${stats.total_quizzes} available`}
                 />
               </div>
               <div className="animate-slideInUp" style={{ animationDelay: "0.2s", animationFillMode: "both" }}>
                 <StatCard
                   icon={<FaChartLine />}
                   title="Average Score"
-                  value={`${stats.averageScore}%`}
+                  value={`${stats.average_score}%`}
                   subtitle="Keep it up!"
                 />
               </div>
@@ -225,7 +204,7 @@ const QuizDashboard = () => {
                 <StatCard
                   icon={<FaTrophy />}
                   title="Your Rank"
-                  value={stats.rank ? `#${stats.rank}` : "N/A"}
+                  value={stats.batch_rank ? `#${stats.batch_rank}` : "N/A"}
                   subtitle="Top performer"
                 />
               </div>
@@ -233,7 +212,7 @@ const QuizDashboard = () => {
                 <StatCard
                   icon={<FaGraduationCap />}
                   title="Total Quizzes"
-                  value={stats.totalQuizzes}
+                  value={stats.total_quizzes}
                   subtitle="Available to take"
                 />
               </div>
@@ -244,7 +223,7 @@ const QuizDashboard = () => {
                 <StatCard
                   icon={<FaBook />}
                   title="Total Quizzes"
-                  value={stats.totalQuizzes}
+                  value={stats.total_quizzes}
                   subtitle="Created quizzes"
                 />
               </div>
@@ -252,7 +231,7 @@ const QuizDashboard = () => {
                 <StatCard
                   icon={<FaUsers />}
                   title="Active Students"
-                  value="24"
+                  value={stats.total_students}
                   subtitle="Registered users"
                 />
               </div>
@@ -260,7 +239,7 @@ const QuizDashboard = () => {
                 <StatCard
                   icon={<FaChartLine />}
                   title="Avg. Score"
-                  value="78%"
+                  value={`${stats.platform_average}%`}
                   subtitle="Platform average"
                 />
               </div>
@@ -268,7 +247,7 @@ const QuizDashboard = () => {
                 <StatCard
                   icon={<FaTrophy />}
                   title="Completions"
-                  value="156"
+                  value={stats.total_attempts}
                   subtitle="Total attempts"
                 />
               </div>
@@ -284,7 +263,7 @@ const QuizDashboard = () => {
           >
             Quick Actions
           </h2>
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3 sm:gap-4 md:gap-6">
+          <div className="card-grid cols-3">
             {(userType === "admin" ? adminActions : studentActions).map((action, index) => (
               <div
                 key={index}

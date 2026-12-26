@@ -15,8 +15,11 @@ import Logo from "./components/Logo";
 function App() {
   return (
     <Router>
-      <Logo />
-      <ThemeToggle />
+      <div className="app-shell">
+      <header className="app-header">
+        <Logo />
+        <ThemeToggle />
+      </header>
       <Routes>
         <Route path="/" element={<Home />} />
         <Route path="/quizmaster/register" element={<Register />} />
@@ -31,6 +34,7 @@ function App() {
         <Route path="/quizmaster/results" element={<ViewResults />} />
         <Route path="/quizmaster/profile" element={<Profile />} />
       </Routes>
+      </div>
     </Router>
   );
 }

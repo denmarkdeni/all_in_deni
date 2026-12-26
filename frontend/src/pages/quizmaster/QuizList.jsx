@@ -114,27 +114,18 @@ const QuizList = () => {
   };
 
   return (
-    <div
-      className="min-h-screen transition-all duration-700 ease-in-out px-3 sm:px-4 py-12 sm:py-16 md:py-24"
-      style={{
-        background: `linear-gradient(135deg,
-          var(--bg-gradient-start),
-          var(--bg-gradient-mid),
-          var(--bg-gradient-end)
-        )`,
-      }}
-    >
+    <div className="app-page">
       <div className="max-w-6xl mx-auto">
-        <div className="mb-6 flex items-center gap-4">
+        <div className="page-head">
           <ActionButton
             variant="secondary"
             onClick={() => navigate("/quizmaster/dashboard")}
-            className="w-auto px-4"
+            className="w-auto shrink-0"
           >
             <FaArrowLeft className="inline mr-2" />
             Back
           </ActionButton>
-          <h1 className="text-2xl sm:text-3xl font-bold" style={{ color: "var(--text-color)" }}>
+          <h1 className="page-title">
             {userType === "admin" ? "All Quizzes" : "Available Quizzes"}
           </h1>
         </div>
@@ -148,7 +139,7 @@ const QuizList = () => {
             <select
               value={selectedBatch || userBatch || localStorage.getItem("userBatch") || ""}
               onChange={handleBatchChange}
-              className="w-full sm:w-auto px-4 py-2 rounded-lg border border-indigo-400/40 bg-white/10 dark:bg-black/10 focus:outline-none focus:ring-2 focus:ring-indigo-500"
+              className="field field-auto"
               style={{ color: "var(--text-color)" }}
             >
               <option value="" hidden>Select Batch</option>
@@ -175,7 +166,7 @@ const QuizList = () => {
             <select
               value={selectedBatch}
               onChange={handleBatchChange}
-              className="w-full sm:w-auto px-4 py-2 rounded-lg border border-indigo-400/40 bg-white/10 dark:bg-black/10 focus:outline-none focus:ring-2 focus:ring-indigo-500"
+              className="field field-auto"
               style={{ color: "var(--text-color)" }}
             >
               <option value="">All Batches</option>
@@ -202,7 +193,7 @@ const QuizList = () => {
             </p>
           </DashboardCard>
         ) : (
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+          <div className="card-grid">
             {quizzes.map((quiz) => {
               const availability = isQuizAvailable(quiz);
               return (

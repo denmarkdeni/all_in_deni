@@ -118,16 +118,7 @@ const Profile = () => {
 
   if (loading) {
     return (
-      <div
-        className="min-h-screen flex items-center justify-center transition-all duration-700 ease-in-out px-4"
-        style={{
-          background: `linear-gradient(135deg,
-            var(--bg-gradient-start),
-            var(--bg-gradient-mid),
-            var(--bg-gradient-end)
-          )`,
-        }}
-      >
+      <div className="app-page app-page-center">
         <DashboardCard>
           <p style={{ color: "var(--text-color)" }}>Loading profile...</p>
         </DashboardCard>
@@ -136,27 +127,18 @@ const Profile = () => {
   }
 
   return (
-    <div
-      className="min-h-screen transition-all duration-700 ease-in-out px-3 sm:px-4 py-12 sm:py-16 md:py-24"
-      style={{
-        background: `linear-gradient(135deg,
-          var(--bg-gradient-start),
-          var(--bg-gradient-mid),
-          var(--bg-gradient-end)
-        )`,
-      }}
-    >
-      <div className="max-w-3xl mx-auto">
-        <div className="mb-6 flex items-center gap-4">
+    <div className="app-page app-page-form">
+      <div>
+        <div className="page-head">
           <ActionButton
             variant="secondary"
             onClick={() => navigate("/quizmaster/dashboard")}
-            className="w-auto px-4"
+            className="w-auto shrink-0"
           >
             <FaArrowLeft className="inline mr-2" />
             Back
           </ActionButton>
-          <h1 className="text-2xl sm:text-3xl font-bold" style={{ color: "var(--text-color)" }}>
+          <h1 className="page-title">
             My Profile
           </h1>
         </div>
@@ -169,7 +151,7 @@ const Profile = () => {
             <div className="space-y-6">
               {/* Username (Read-only) */}
               <div>
-                <label className="block mb-2 text-sm font-medium" style={{ color: "var(--text-color)" }}>
+                <label className="field-label">
                   <FaUser className="inline mr-2" />
                   Username
                 </label>
@@ -177,17 +159,17 @@ const Profile = () => {
                   type="text"
                   value={profileData.username}
                   disabled
-                  className="w-full px-4 py-2 rounded-lg border border-indigo-400/40 bg-white/5 dark:bg-black/5 opacity-70 cursor-not-allowed"
+                  className="field"
                   style={{ color: "var(--text-color)" }}
                 />
-                <p className="mt-1 text-xs opacity-70" style={{ color: "var(--text-color)" }}>
+                <p className="field-help">
                   Username cannot be changed
                 </p>
               </div>
 
               {/* Email */}
               <div>
-                <label className="block mb-2 text-sm font-medium" style={{ color: "var(--text-color)" }}>
+                <label className="field-label">
                   <FaEnvelope className="inline mr-2" />
                   Email *
                 </label>
@@ -197,14 +179,14 @@ const Profile = () => {
                   value={profileData.email}
                   onChange={handleInputChange}
                   required
-                  className="w-full px-4 py-2 rounded-lg border border-indigo-400/40 bg-white/10 dark:bg-black/10 focus:outline-none focus:ring-2 focus:ring-indigo-500"
+                  className="field"
                   style={{ color: "var(--text-color)" }}
                 />
               </div>
 
               {/* Full Name */}
               <div>
-                <label className="block mb-2 text-sm font-medium" style={{ color: "var(--text-color)" }}>
+                <label className="field-label">
                   <FaUser className="inline mr-2" />
                   Full Name
                 </label>
@@ -214,14 +196,14 @@ const Profile = () => {
                   value={profileData.full_name}
                   onChange={handleInputChange}
                   placeholder="Enter your full name"
-                  className="w-full px-4 py-2 rounded-lg border border-indigo-400/40 bg-white/10 dark:bg-black/10 focus:outline-none focus:ring-2 focus:ring-indigo-500"
+                  className="field"
                   style={{ color: "var(--text-color)" }}
                 />
               </div>
 
               {/* Batch Selection */}
               <div>
-                <label className="block mb-2 text-sm font-medium" style={{ color: "var(--text-color)" }}>
+                <label className="field-label">
                   <FaLayerGroup className="inline mr-2" />
                   Batch *
                 </label>
@@ -230,7 +212,7 @@ const Profile = () => {
                   value={profileData.batch}
                   onChange={handleInputChange}
                   required
-                  className="w-full px-4 py-2 rounded-lg border border-indigo-400/40 bg-white/10 dark:bg-black/10 focus:outline-none focus:ring-2 focus:ring-indigo-500"
+                  className="field"
                   style={{ color: "var(--text-color)" }}
                 >
                   <option value="">Select Batch</option>
@@ -240,14 +222,14 @@ const Profile = () => {
                     </option>
                   ))}
                 </select>
-                <p className="mt-1 text-xs opacity-70" style={{ color: "var(--text-color)" }}>
+                <p className="field-help">
                   Select your batch to access quizzes assigned to it
                 </p>
               </div>
 
               {/* Education */}
               <div>
-                <label className="block mb-2 text-sm font-medium" style={{ color: "var(--text-color)" }}>
+                <label className="field-label">
                   <FaGraduationCap className="inline mr-2" />
                   Education
                 </label>
@@ -257,14 +239,14 @@ const Profile = () => {
                   value={profileData.education}
                   onChange={handleInputChange}
                   placeholder="e.g., Bachelor's in Computer Science, High School, etc."
-                  className="w-full px-4 py-2 rounded-lg border border-indigo-400/40 bg-white/10 dark:bg-black/10 focus:outline-none focus:ring-2 focus:ring-indigo-500"
+                  className="field"
                   style={{ color: "var(--text-color)" }}
                 />
               </div>
 
               {/* Other Info */}
               <div>
-                <label className="block mb-2 text-sm font-medium" style={{ color: "var(--text-color)" }}>
+                <label className="field-label">
                   <FaInfoCircle className="inline mr-2" />
                   Additional Information
                 </label>
@@ -274,28 +256,28 @@ const Profile = () => {
                   onChange={handleInputChange}
                   placeholder="Any additional information about yourself..."
                   rows="4"
-                  className="w-full px-4 py-2 rounded-lg border border-indigo-400/40 bg-white/10 dark:bg-black/10 focus:outline-none focus:ring-2 focus:ring-indigo-500"
+                  className="field"
                   style={{ color: "var(--text-color)" }}
                 />
               </div>
 
               {/* Role (Read-only) */}
               <div>
-                <label className="block mb-2 text-sm font-medium" style={{ color: "var(--text-color)" }}>
+                <label className="field-label">
                   Role
                 </label>
                 <input
                   type="text"
                   value={profileData.role}
                   disabled
-                  className="w-full px-4 py-2 rounded-lg border border-indigo-400/40 bg-white/5 dark:bg-black/5 opacity-70 cursor-not-allowed"
+                  className="field"
                   style={{ color: "var(--text-color)" }}
                 />
               </div>
             </div>
           </DashboardCard>
 
-          <div className="flex gap-4 mt-6">
+          <div className="action-row mt-6">
             <ActionButton
               variant="secondary"
               onClick={() => navigate("/quizmaster/dashboard")}

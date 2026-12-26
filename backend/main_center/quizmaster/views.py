@@ -733,7 +733,6 @@ def get_batch_results(request):
         "batch_results": result_list
     })
 
-
 @api_view(['GET'])
 def get_student_attempts(request):
     """Get all quiz attempts for a student"""
@@ -790,4 +789,52 @@ def get_student_attempts(request):
         "success": True,
         "student_username": student_username,
         "attempts": results
+    })
+
+
+# ==================== QUIZ DASHBOARD VIEWS ====================
+
+from .dashboard_service import (
+    get_student_stats,
+    get_admin_stats
+)
+
+
+@api_view(['GET'])
+def dashboard_stats(request):
+
+    # Replace this with your authenticated user
+    # once JWT/custom authentication is implemented.
+    username = request.query_params.get('username')
+
+    if not username:
+        return Response(
+            {"error": "Username is required"},
+            status=status.HTTP_400_BAD_REQUEST
+        )
+
+    user = User.objects(username=username).first()
+
+    if not user:
+        return Response(
+            {"error": "User not found"},
+            status=status.HTTP_404_NOT_FOUND
+        )
+
+    if not user.is_active:
+        return Response(
+            {"error": "Account is inactive"},
+            status=status.HTTP_403_FORBIDDEN
+        )
+
+    if user.role.upper() == "ADMIN":
+        stats = get_admin_stats()
+
+    else:
+        stats = get_student_stats(user)
+
+    return Response({
+        "success": True,
+        "role": user.role,
+        "stats": stats
     })

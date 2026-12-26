@@ -84,27 +84,18 @@ const CreateBatch = () => {
   };
 
   return (
-    <div
-      className="min-h-screen transition-all duration-700 ease-in-out px-3 sm:px-4 py-12 sm:py-16 md:py-24"
-      style={{
-        background: `linear-gradient(135deg,
-          var(--bg-gradient-start),
-          var(--bg-gradient-mid),
-          var(--bg-gradient-end)
-        )`,
-      }}
-    >
-      <div className="max-w-2xl mx-auto">
-        <div className="mb-6 flex items-center gap-4">
+    <div className="app-page app-page-narrow">
+      <div>
+        <div className="page-head">
           <ActionButton
             variant="secondary"
             onClick={() => navigate("/quizmaster/dashboard")}
-            className="w-auto px-4"
+            className="w-auto shrink-0"
           >
             <FaArrowLeft className="inline mr-2" />
             Back
           </ActionButton>
-          <h1 className="text-2xl sm:text-3xl font-bold" style={{ color: "var(--text-color)" }}>
+          <h1 className="page-title">
             Create New Batch
           </h1>
         </div>
@@ -116,10 +107,10 @@ const CreateBatch = () => {
             </h2>
             <div className="space-y-6">
               <div>
-                <label className="block mb-2 text-sm font-medium" style={{ color: "var(--text-color)" }}>
+                <label className="field-label">
                   Batch Code *
                 </label>
-                <div className="flex gap-2">
+                <div className="field-inline">
                   <input
                     type="text"
                     name="batch_code"
@@ -128,26 +119,25 @@ const CreateBatch = () => {
                     placeholder="YYYY-MM (e.g., 2024-01)"
                     required
                     pattern="\d{4}-\d{2}"
-                    className="flex-1 px-4 py-2 rounded-lg border border-indigo-400/40 bg-white/10 dark:bg-black/10 focus:outline-none focus:ring-2 focus:ring-indigo-500"
-                    style={{ color: "var(--text-color)" }}
+                    className="field"
                   />
                   <ActionButton
                     type="button"
                     variant="secondary"
                     onClick={handleGenerateCode}
-                    className="w-auto px-4"
+                    className="w-full sm:w-auto shrink-0"
                   >
                     <FaCalendar className="inline mr-2" />
                     Auto
                   </ActionButton>
                 </div>
-                <p className="mt-2 text-xs opacity-70" style={{ color: "var(--text-color)" }}>
+                <p className="field-help">
                   Format: YYYY-MM (e.g., 2024-01 for January 2024)
                 </p>
               </div>
 
               <div>
-                <label className="block mb-2 text-sm font-medium" style={{ color: "var(--text-color)" }}>
+                <label className="field-label">
                   Batch Name *
                 </label>
                 <input
@@ -157,17 +147,16 @@ const CreateBatch = () => {
                   onChange={handleInputChange}
                   placeholder="e.g., January 2024 Batch"
                   required
-                  className="w-full px-4 py-2 rounded-lg border border-indigo-400/40 bg-white/10 dark:bg-black/10 focus:outline-none focus:ring-2 focus:ring-indigo-500"
-                  style={{ color: "var(--text-color)" }}
+                  className="field"
                 />
-                <p className="mt-2 text-xs opacity-70" style={{ color: "var(--text-color)" }}>
+                <p className="field-help">
                   A descriptive name for this batch (e.g., "January 2024 Batch")
                 </p>
               </div>
             </div>
           </DashboardCard>
 
-          <div className="flex gap-4 mt-6">
+          <div className="action-row mt-6">
             <ActionButton
               variant="secondary"
               onClick={() => navigate("/quizmaster/dashboard")}
