@@ -13,6 +13,16 @@ quizlist page should have the reusable same theme from our project.  --ok
 6.deploy this web app. -- not now
 
 7. dashboard real data - ok
+
+8. use the custom alert box to all pages
+
+9. use confirm box in quiz submission page 
+
+10. secure the pages , authorise users , check the permissions
+
+11. use creative messages , simple layout and design to use. 
+
+12. create a points options for students to motivate them.
 --------------------------------------------------------------
 
 Your Deployment Flow (React + Django + MongoDB)

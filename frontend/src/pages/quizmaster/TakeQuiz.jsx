@@ -4,8 +4,10 @@ import DashboardCard from "../../components/dashboard/DashboardCard";
 import ActionButton from "../../components/dashboard/ActionButton";
 import { FaArrowLeft, FaCheckCircle, FaClock, FaSave } from "react-icons/fa";
 import api from "../../api/client";
+import { useAlert } from "../../context/AlertContext";
 
 const TakeQuiz = () => {
+  const { showAlert, showConfirm } = useAlert();
   const navigate = useNavigate();
   const { quizId } = useParams();
   const [username, setUsername] = useState("");
@@ -54,7 +56,7 @@ const TakeQuiz = () => {
     setLoading(true);
     try {
       const response = await api.get(`/quizmaster/quiz/${quizId}/get/?username=${username}`);
-      const data = await response.data;
+      const data = response.data;
       if (response.status >= 200 && response.status < 300) {
         setQuiz(data.quiz);
         setAnswers(new Array(data.quiz.questions.length).fill(null));
@@ -70,22 +72,23 @@ const TakeQuiz = () => {
         // #region agent log
         fetch('http://127.0.0.1:7242/ingest/e96703f0-0784-4b75-a281-3e425ac96b14',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({location:'TakeQuiz.jsx:73',message:'Quiz start response received',data:{status:startResponse.status,statusText:startResponse.statusText,ok:startResponse.ok},timestamp:Date.now(),sessionId:'debug-session',runId:'run1',hypothesisId:'A'})}).catch(()=>{});
         // #endregion
-        const startData = await startResponse.data;
+        const startData = startResponse.data;
         if (startResponse.status >= 200 && startResponse.status < 300) {
           
           setStartedAt(new Date(startData.started_at));
           setTimeRemaining(startData.duration_minutes * 60);
         } else {
-          alert(`Error starting quiz: ${startResponse.data.error}`);
+          showAlert("error", "Error", startResponse.data.error || "Error starting quiz");
         }
       } else {
         alert(data.error || "Error loading quiz");
         navigate("/quizmaster/quizzes");
+        
       }
-    } catch (error) {
-      alert("Error loading quiz: " + error.response.data.error);
+    }catch (error) {
+      showAlert( "error", "Loading Failed", error.response?.data?.error || error.message || "Error loading quiz" );
       navigate("/quizmaster/quizzes");
-    } finally {
+    }finally {
       setLoading(false);
     }
   };
@@ -104,10 +107,12 @@ const TakeQuiz = () => {
   };
 
   const handleSubmit = async () => {
-    if (!window.confirm("Are you sure you want to submit? You cannot change your answers after submission.")) {
-      return;
-    }
-
+    const confirmed = await showConfirm(
+      "Submit Quiz?",
+      "Are you sure you want to submit? You cannot change your answers after submission."
+    );
+    if (!confirmed) return;
+    
     setSubmitting(true);
     try {
       // Fill any unanswered questions with -1
@@ -125,10 +130,10 @@ const TakeQuiz = () => {
         setSubmitted(true);
         setResult(data);
       } else {
-        alert(data.error || "Error submitting quiz");
+        showAlert( "error", "Submission Failed", data.error || "Error submitting quiz" );
       }
     } catch (error) {
-      alert("Error submitting quiz: " + error.message);
+      showAlert( "error", "Submission Failed", error.message || "Error submitting quiz" );
     } finally {
       setSubmitting(false);
     }
@@ -146,13 +151,21 @@ const TakeQuiz = () => {
         answers: finalAnswers,
       });
 
-      const data = await response.data;
+      const data = response.data;
       if (response.status >= 200 && response.status < 300) {
         setSubmitted(true);
         setResult(data);
-        alert("Time's up! Quiz submitted automatically.");
+        showAlert(
+          "success",
+          "Time's Up!",
+          "Your quiz has been submitted automatically."
+        );
       } else {
-        alert(`Error auto-submitting: ${data.error}`);
+        showAlert(
+          "error",
+          "Submission Failed",
+          data.error || "Error auto-submitting quiz"
+        );
       }
     } catch (error) {
       console.error("Error auto-submitting:", error);

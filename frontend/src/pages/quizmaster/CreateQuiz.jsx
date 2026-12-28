@@ -2,12 +2,13 @@ import React, { useState, useEffect } from "react";
 import { useNavigate } from "react-router-dom";
 import DashboardCard from "../../components/dashboard/DashboardCard";
 import ActionButton from "../../components/dashboard/ActionButton";
-import AuthInput from "../../components/auth/AuthInput";
 import { FaPlus, FaTrash, FaArrowLeft, FaSave } from "react-icons/fa";
 import api from "../../api/client";
+import { useAlert } from "../../context/AlertContext";
 
 const CreateQuiz = () => {
   const navigate = useNavigate();
+  const { showAlert } = useAlert();
   const [username, setUsername] = useState("");
   const [batches, setBatches] = useState([]);
   const [loading, setLoading] = useState(false);
@@ -48,13 +49,13 @@ const CreateQuiz = () => {
       if (response.status >= 200 && response.status < 300) {
         setBatches(data.batches || []);
       } else {
-        alert(`Error fetching batches: ${response.data.error}`);
+        showAlert("error", "Error fetching batches", response.data.error);
       }
     } catch (error) {
       if (error.response && error.response.data?.error) {
-        alert(`Error fetching batches: ${error.response.data.error}`);
+        showAlert("error", "Error fetching batches", error.response.data.error);
       } else {
-        alert('Error fetching batches!');
+        showAlert("error", "Error fetching batches", "oops");
       }
     }
   };
@@ -65,22 +66,37 @@ const CreateQuiz = () => {
   };
 
   const handleQuestionChange = (index, field, value) => {
-    const updatedQuestions = [...quizData.questions];
-    updatedQuestions[index][field] = value;
-    setQuizData({ ...quizData, questions: updatedQuestions });
+    setQuizData(prev => ({
+      ...prev,
+      questions: prev.questions.map((question, i) =>
+        i === index
+          ? { ...question, [field]: value }
+          : question
+      ),
+    }));
   };
 
   const handleOptionChange = (questionIndex, optionIndex, value) => {
-    const updatedQuestions = [...quizData.questions];
-    updatedQuestions[questionIndex].options[optionIndex] = value;
-    setQuizData({ ...quizData, questions: updatedQuestions });
+    setQuizData(prev => ({
+      ...prev,
+      questions: prev.questions.map((question, i) =>
+        i === questionIndex
+          ? {
+              ...question,
+              options: question.options.map((option, j) =>
+                j === optionIndex ? value : option
+              ),
+            }
+          : question
+      ),
+    }));
   };
 
   const addQuestion = () => {
-    setQuizData({
-      ...quizData,
+    setQuizData((prev) => ({
+      ...prev,
       questions: [
-        ...quizData.questions,
+        ...prev.questions,
         {
           question_text: "",
           options: ["", "", "", ""],
@@ -88,70 +104,97 @@ const CreateQuiz = () => {
           points: 1,
         },
       ],
-    });
+    }));
   };
-
+  
   const removeQuestion = (index) => {
-    if (quizData.questions.length > 1) {
-      const updatedQuestions = quizData.questions.filter((_, i) => i !== index);
-      setQuizData({ ...quizData, questions: updatedQuestions });
-    }
+    setQuizData((prev) => ({
+      ...prev,
+      questions: prev.questions.filter((_, i) => i !== index),
+    }));
   };
-
+  
   const addOption = (questionIndex) => {
-    const updatedQuestions = [...quizData.questions];
-    updatedQuestions[questionIndex].options.push("");
-    setQuizData({ ...quizData, questions: updatedQuestions });
+    setQuizData((prev) => ({
+      ...prev,
+      questions: prev.questions.map((question, i) =>
+        i === questionIndex
+          ? {
+              ...question,
+              options: [...question.options, ""],
+            }
+          : question
+      ),
+    }));
   };
-
+  
   const removeOption = (questionIndex, optionIndex) => {
-    const updatedQuestions = [...quizData.questions];
-    if (updatedQuestions[questionIndex].options.length > 2) {
-      updatedQuestions[questionIndex].options.splice(optionIndex, 1);
-      // Adjust correct_answer if needed
-      if (updatedQuestions[questionIndex].correct_answer >= updatedQuestions[questionIndex].options.length) {
-        updatedQuestions[questionIndex].correct_answer = updatedQuestions[questionIndex].options.length - 1;
-      }
-      setQuizData({ ...quizData, questions: updatedQuestions });
-    }
+    setQuizData((prev) => ({
+      ...prev,
+      questions: prev.questions.map((question, i) => {
+        if (i !== questionIndex || question.options.length <= 2) {
+          return question;
+        }
+  
+        const options = question.options.filter(
+          (_, j) => j !== optionIndex
+        );
+  
+        let correctAnswer = question.correct_answer;
+  
+        if (optionIndex < correctAnswer) {
+          correctAnswer -= 1;
+        } else if (optionIndex === correctAnswer) {
+          correctAnswer = Math.min(correctAnswer, options.length - 1);
+        }
+  
+        return {
+          ...question,
+          options,
+          correct_answer: correctAnswer,
+        };
+      }),
+    }));
   };
 
   const handleSubmit = async (e) => {
     e.preventDefault();
-    setLoading(true);
 
     // Validation
     if (!quizData.title || !quizData.batch) {
-      alert("Please fill in title and batch");
-      setLoading(false);
+      showAlert("warning", "Missing Fields", "Please fill in all required fields.");
       return;
     }
 
     if (quizData.questions.length === 0) {
-      alert("Please add at least one question");
+      showAlert("warning", "Missing Fields", "Please add at least one question");
       setLoading(false);
       return;
     }
 
     for (let i = 0; i < quizData.questions.length; i++) {
       const q = quizData.questions[i];
-      if (!q.question_text) {
-        alert(`Question ${i + 1} text is required`);
-        setLoading(false);
+    
+      if (!q.question_text.trim()) {
+        showAlert("warning", "Missing Question", `Question ${i + 1} text is required.`);
         return;
       }
-      const validOptions = q.options.filter(opt => opt.trim() !== "");
-      if (validOptions.length < 2) {
-        alert(`Question ${i + 1} must have at least 2 options`);
-        setLoading(false);
+    
+      if (q.options.some(opt => !opt.trim())) {
+        showAlert("warning", "Empty Options", `Please fill in all options for Question ${i + 1}.`);
         return;
-      }
-      if (q.correct_answer < 0 || q.correct_answer >= validOptions.length) {
-        alert(`Question ${i + 1} has invalid correct answer selection`);
-        setLoading(false);
+      } 
+    
+      if (
+        q.correct_answer < 0 ||
+        q.correct_answer >= q.options.length
+      ) {
+        showAlert("warning", "Invalid Answer", `Select a correct answer for Question ${i + 1}.`);
         return;
       }
     }
+
+    setLoading(true);
 
     try {
       const payload = {
@@ -175,21 +218,19 @@ const CreateQuiz = () => {
         payload.end_date = new Date(quizData.end_date).toISOString();
       }
 
-      const response = await api.post('/quizmaster/quiz/create/', payload);
+      await api.post("/quizmaster/quiz/create/", payload);
 
-      const data = await response.data;
-
-      if (response.status >= 200 && response.status < 300) {
-        alert("Quiz created successfully!");
-        navigate("/quizmaster/dashboard");
-      } else {
-        alert(data.error || "Error creating quiz");
-      }
+      showAlert(
+        "success",
+        "Quiz Created!",
+        "Your new quiz was created successfully.",
+        () => navigate("/quizmaster/dashboard")
+      );
     } catch (error) {
       if (error.response && error.response.data?.error) {
-        alert(`Error creating quiz: ${error.response.data.error}`);
+        showAlert("error", "Error", error.response.data.error || "Error occurs when creating quiz");
       } else {
-        alert('Error creating quiz!');
+        showAlert("error", "Error", "Error occurs when creating quiz");
       }
     } finally {
       setLoading(false);
@@ -213,7 +254,7 @@ const CreateQuiz = () => {
           </h1>
         </div>
 
-        <form onSubmit={handleSubmit}>
+        <form>
           <DashboardCard className="mb-6">
             <h2 className="text-xl font-semibold mb-4" style={{ color: "var(--text-color)" }}>
               Quiz Details
@@ -326,6 +367,7 @@ const CreateQuiz = () => {
               <ActionButton
                 variant="secondary"
                 onClick={addQuestion}
+                type="button"
                 className="w-full sm:w-auto shrink-0"
               >
                 <FaPlus className="inline mr-2" />
@@ -425,6 +467,7 @@ const CreateQuiz = () => {
           <div className="action-row">
             <ActionButton
               variant="secondary"
+              type="button"
               onClick={() => navigate("/quizmaster/dashboard")}
               className="flex-1"
             >

@@ -29,8 +29,10 @@ const QuizDashboard = () => {
     totalQuizzes: 0,
     rank: null,
   });
+  const [loading, setLoading] = useState(true);
 
   useEffect(() => {
+    setLoading(true);
     const username = localStorage.getItem("username");
     setUser(username);
     if (!username) return;
@@ -40,7 +42,7 @@ const QuizDashboard = () => {
             const response = await api.get(
                 `/quizmaster/dashboard/stats/?username=${encodeURIComponent(username)}`
             );
-            const data = await response.data;
+            const data = response.data;
             console.log(data);
             if (data.success) {
                 setUserType(
@@ -54,6 +56,9 @@ const QuizDashboard = () => {
 
         } catch (error) {
             console.error("Dashboard API error:", error);
+        }
+        finally {
+            setLoading(false);
         }
     };
 
@@ -142,6 +147,14 @@ const QuizDashboard = () => {
     );
   }
 
+  if (loading){
+    return(
+      <div className="text-center py-10">
+        Loading dashboard ...
+    </div>
+    )
+  }
+
   return (
     <div className="app-page">
       <div className="max-w-7xl mx-auto">
@@ -166,7 +179,7 @@ const QuizDashboard = () => {
                 className="w-auto px-3 sm:px-4 text-sm sm:text-base flex-1 sm:flex-none"
               >
                 <FaCog className="inline mr-1 sm:mr-2" />
-                Settings
+                Profile
               </ActionButton>
               <ActionButton
                 variant="secondary"

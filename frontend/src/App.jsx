@@ -11,31 +11,37 @@ import ViewResults from "./pages/quizmaster/ViewResults";
 import Profile from "./pages/quizmaster/Profile";
 import ThemeToggle from "./components/ThemeToggle";
 import Logo from "./components/Logo";
+import { AlertProvider } from "./context/AlertContext";
+import NotFound from "./pages/NotFound";
 
 function App() {
   return (
-    <Router>
-      <div className="app-shell">
-      <header className="app-header">
-        <Logo />
-        <ThemeToggle />
-      </header>
-      <Routes>
-        <Route path="/" element={<Home />} />
-        <Route path="/quizmaster/register" element={<Register />} />
-        <Route path="/quizmaster/login" element={<Login />} />
-        <Route path="/quizmaster/home" element={<QuizDashboard />} />
-        <Route path="/quizmaster/dashboard" element={<QuizDashboard />} />
-        <Route path="/quizmaster/create-batch" element={<CreateBatch />} />
-        <Route path="/quizmaster/create-quiz" element={<CreateQuiz />} />
-        <Route path="/quizmaster/quizzes" element={<QuizList />} />
-        <Route path="/quizmaster/take-quiz/:quizId" element={<TakeQuiz />} />
-        <Route path="/quizmaster/quiz/:quizId/results" element={<ViewResults />} />
-        <Route path="/quizmaster/results" element={<ViewResults />} />
-        <Route path="/quizmaster/profile" element={<Profile />} />
-      </Routes>
-      </div>
-    </Router>
+    <AlertProvider>
+      <Router>
+        <div className="app-shell">
+        <header className="app-header">
+          <Logo />
+          <ThemeToggle />
+        </header>
+        <Routes>
+          <Route path="/" element={<Home />} />
+          <Route path="/quizmaster/register" element={<Register />} />
+          <Route path="/quizmaster/login" element={<Login />} />
+          <Route path="/quizmaster/home" element={<QuizDashboard />} />
+          <Route path="/quizmaster/dashboard" element={<QuizDashboard />} />
+          <Route path="/quizmaster/create-batch" element={<CreateBatch />} />
+          <Route path="/quizmaster/create-quiz" element={<CreateQuiz />} />
+          <Route path="/quizmaster/quizzes" element={<QuizList />} />
+          <Route path="/quizmaster/take-quiz/:quizId" element={<TakeQuiz />} />
+          <Route path="/quizmaster/quiz/:quizId/results" element={<ViewResults />} />
+          <Route path="/quizmaster/results" element={<ViewResults />} />
+          <Route path="/quizmaster/profile" element={<Profile />} />
+          <Route path="/maintenance" element={<NotFound maintenance={true} />} />
+          <Route path="*" element={<NotFound />} />
+        </Routes>
+        </div>
+      </Router>
+    </AlertProvider>
   );
 }
 

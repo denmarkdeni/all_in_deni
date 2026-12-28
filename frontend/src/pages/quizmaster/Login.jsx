@@ -9,8 +9,10 @@ import { RiLockPasswordFill } from "react-icons/ri";
 import { Link } from "react-router-dom";
 
 import api from "../../api/client";
+import { useAlert } from "../../context/AlertContext";
 
 export default function Login() {
+  const {showAlert} = useAlert();
   const [form, setForm] = useState({ username: "", password: "" });
   const navigate = useNavigate();
   const theme = localStorage.getItem("theme") || "light";
@@ -36,13 +38,13 @@ export default function Login() {
         localStorage.setItem('role', response.data.role);
         navigate('/quizmaster/dashboard');
       } else {
-        alert(`Error during login: ${response.data.error}`);
+        showAlert("error","Etho Prechena", response.data.error);
       }
     } catch (error) {
       if (error.response && error.response.data?.error) {
-        alert(`Invalid credentials: ${error.response.data.error}`);
+        showAlert("error","Etho Prechena", error.response.data.error);
       } else {
-        alert('Error during login!');
+        showAlert("error","Etho Prechena", "Login panna mudila.");
       }
     }
   };

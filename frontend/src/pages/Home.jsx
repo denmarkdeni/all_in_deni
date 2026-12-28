@@ -20,13 +20,13 @@ export default function Home() {
       icon: <FaLightbulb />,
       title: "New Ideas",
       description: "Got an idea? Turn it into a project and start building.",
-      route: () => navigate("/ideas"),
+      route: () => navigate("/maintenance"),
     },
     {
       icon: <FaChartLine />,
       title: "Dashboard",
       description: "Monitor progress and project insights in one place.",
-      route: () => navigate("/dashboard"),
+      route: () => navigate("/maintenance"),
     },
   ];
 
@@ -36,7 +36,7 @@ export default function Home() {
         <p className="eyebrow">Every idea becomes a project</p>
         <h1>Welcome to {projectName}</h1>
         <p className="lede">
-          Quizzes, ideas, and progress — laid out so it stays readable on a phone, a tablet, or a laptop.
+          Plan , Think , Execute
         </p>
       </header>
 

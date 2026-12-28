@@ -90,7 +90,7 @@ const QuizList = () => {
 
   const handleStartQuiz = (quizId) => {
     if (userType === "student" && !selectedBatch && !userBatch) {
-      alert("Please select a batch first");
+      showAlert("warning", "No Batch", "Please select a batch first");
       return;
     }
     navigate(`/quizmaster/take-quiz/${quizId}`);

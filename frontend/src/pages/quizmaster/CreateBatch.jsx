@@ -4,9 +4,11 @@ import DashboardCard from "../../components/dashboard/DashboardCard";
 import ActionButton from "../../components/dashboard/ActionButton";
 import { FaArrowLeft, FaSave, FaCalendar } from "react-icons/fa";
 import api from "../../api/client";
+import { useAlert } from "../../context/AlertContext";
 
 const CreateBatch = () => {
   const navigate = useNavigate();
+  const { showAlert } = useAlert();
   const [username, setUsername] = useState("");
   const [loading, setLoading] = useState(false);
   const [batchData, setBatchData] = useState({
@@ -38,46 +40,50 @@ const CreateBatch = () => {
     return `${year}-${month}`;
   };
 
+  const generateBatchName = () => {
+    const now = new Date();
+    const monthName = now.toLocaleString("en-US", { month: "long" });
+    const year = now.getFullYear();
+  
+    return `${monthName} ${year} Batch`;
+  };
+
   const handleGenerateCode = () => {
-    setBatchData({ ...batchData, batch_code: generateBatchCode() });
+    setBatchData({ ...batchData, name:generateBatchName(), batch_code: generateBatchCode() });
   };
 
   const handleSubmit = async (e) => {
     e.preventDefault();
-    setLoading(true);
 
     // Validation
     if (!batchData.batch_code || !batchData.name) {
-      alert("Please fill in all required fields");
-      setLoading(false);
+      showAlert("warning", "Missing Fields", "Please fill in all required fields.");
       return;
     }
 
     // Validate batch code format (YYYY-MM)
     const batchCodePattern = /^\d{4}-\d{2}$/;
     if (!batchCodePattern.test(batchData.batch_code)) {
-      alert("Batch code must be in format YYYY-MM (e.g., 2024-01)");
-      setLoading(false);
+      showAlert("error", "Invalid Batch Code", "Batch code must be in YYYY-MM format.");
       return;
     }
 
+    setLoading(true);
+
     try {
-      const response = await api.post('/quizmaster/batches/create/', batchData);
-
-      const data = await response.data;
-
-      if (response.status >= 200 && response.status < 300) {
-        alert("Batch created successfully!");
-        navigate("/quizmaster/dashboard");
-      } else {
-        alert(`Error creating batch: ${response.data.error}`);
-      }
+      await api.post("/quizmaster/batches/create/", batchData);
+  
+      showAlert(
+        "success",
+        "Batch Created!",
+        "Your new batch has been created successfully.",
+        () => navigate("/quizmaster/dashboard")
+      );
     } catch (error) {
-      if (error.response && error.response.data?.error) {
-        alert(`Error creating batch: ${error.response.data.error}`);
-      } else {
-        alert('Error creating batch!');
-      }
+      const message =
+        error.response?.data?.error || "Something went wrong while creating the batch.";
+  
+      showAlert("error", "Creation Failed", message);
     } finally {
       setLoading(false);
     }

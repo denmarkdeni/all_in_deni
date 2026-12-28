@@ -1,4 +1,5 @@
 import React, { useState, useEffect } from "react";
+import { Link, useNavigate } from "react-router-dom";
 import AuthInput from "../../components/auth/AuthInput";
 import AuthCard from "../../components/auth/AuthCard";
 import PrimaryButton from "../../components/ui/PrimaryButton";
@@ -8,8 +9,11 @@ import { RiLockPasswordFill, RiLockPasswordLine } from "react-icons/ri";
 import { HiUserCircle } from "react-icons/hi";
 
 import api from "../../api/client";
+import { useAlert } from "../../context/AlertContext";
 
 const Register = () => {
+  const {showAlert} = useAlert();
+  const navigate = useNavigate();
   const [formData, setFormData] = useState({
     full_name: "",
     username: "",
@@ -30,7 +34,7 @@ const Register = () => {
   const handleSubmit = async (e) => {
     e.preventDefault();
     if (formData.password !== formData.confirm_password) {
-      alert("Passwords do not match!");
+      showAlert("warning", "Paathu Bro 😒" , "Password Olunga Match Agala.")
       return;
     }
 
@@ -43,14 +47,13 @@ const Register = () => {
       });
    
       if (response.status >= 200 && response.status < 300) {
-        alert('Registration successful!');
-        window.location.href = '/quizmaster/login';
+        showAlert("success", "Magilchi 😊" , "Registration successful!", ()=>{navigate('/quizmaster/login')});
       }
     } catch (error) { 
       if (error.response) {
-        alert('Error during registration: ' + (error.response.data?.detail || 'Server error'));
+        showAlert("error", "Etho Problem" , error.response.data?.detail);
       } else {
-        alert('Network error during registration!');
+        showAlert("error", "Etho Problem" , "Enna problem nu therila!");
       }
     }
   };
@@ -149,13 +152,13 @@ const Register = () => {
           }}
         >
           Already have an account?{" "}
-          <a 
-            href="/quizmaster/login" 
+          <Link 
+            to="/quizmaster/login" 
             className="underline opacity-90 hover:opacity-100 transition-all duration-300 hover:scale-105 inline-block" 
             style={{ color: "var(--text-color)" }}
           >
             Login
-          </a>
+          </Link>
         </p>
       </AuthCard>
     </div>

@@ -1,12 +1,14 @@
-import React, { useState, useEffect } from "react";
+import { useState, useEffect } from "react";
 import { useNavigate } from "react-router-dom";
 import DashboardCard from "../../components/dashboard/DashboardCard";
 import ActionButton from "../../components/dashboard/ActionButton";
 import { FaArrowLeft, FaSave, FaUser, FaEnvelope, FaLayerGroup, FaGraduationCap, FaInfoCircle } from "react-icons/fa";
 import api from "../../api/client";
+import { useAlert } from "../../context/AlertContext";
 
 const Profile = () => {
   const navigate = useNavigate();
+  const { showAlert } = useAlert();
   const [username, setUsername] = useState("");
   const [loading, setLoading] = useState(false);
   const [saving, setSaving] = useState(false);
@@ -42,19 +44,29 @@ const Profile = () => {
     setLoading(true);
     try {
       const response = await api.get(`/quizmaster/profile/?username=${username}`);
-      const data = await response.data;
+      const data = response.data;
       
       if (response.status >= 200 && response.status < 300) {
-        setProfileData(data.profile);
+        setProfileData({
+          username: data.profile?.username || "",
+          email: data.profile?.email || "",
+          role: data.profile?.role || "",
+          batch: data.profile?.batch || "",
+          full_name: data.profile?.full_name || "",
+          education: data.profile?.education || "",
+          other_info: data.profile?.other_info || "",
+        });
         // Update localStorage with batch if it exists
         if (data.profile.batch) {
           localStorage.setItem("userBatch", data.profile.batch);
+        } else {
+          localStorage.removeItem("userBatch");
         }
       } else {
-        alert(data.error || "Error loading profile");
+        showAlert( "error", "Error", data?.error || "Failed to load profile");
       }
     } catch (error) {
-      alert("Error loading profile: " + error.message);
+      showAlert( "error", "Error", error.response.data?.error || "Failed to load profile");
     } finally {
       setLoading(false);
     }
@@ -63,15 +75,15 @@ const Profile = () => {
   const fetchBatches = async () => {
     try {
       const response = await api.get('/quizmaster/batches/');
-      const data = await response.data;
+      const data = response.data;
       if (response.status >= 200 && response.status < 300) {
         setBatches(data.batches || []);
       } else {
-        alert(`Error fetching batches: ${response.data.error}`);
+        showAlert( "error", "Error", data?.error || "Failed to load Batches");
       }
     } catch (error) {
       if (error.response && error.response.data?.error) {
-        alert(`Error fetching batches: ${error.response.data.error}`);
+        showAlert( "error", "Error", error.response.data?.error || "Failed to load profile");
       } else {
         alert('Error fetching batches!');
       }
@@ -80,7 +92,11 @@ const Profile = () => {
 
   const handleInputChange = (e) => {
     const { name, value } = e.target;
-    setProfileData({ ...profileData, [name]: value });
+  
+    setProfileData((prev) => ({
+      ...prev,
+      [name]: value,
+    }));
   };
 
   const handleSubmit = async (e) => {
@@ -97,20 +113,22 @@ const Profile = () => {
         other_info: profileData.other_info,
       });
 
-      const data = await response.data;
+      const data = response.data;
 
       if (response.status >= 200 && response.status < 300) {
-        alert("Profile updated successfully!");
+        showAlert("success", "wow", "Profile updated successfully!");
         // Update localStorage with batch
         if (data.profile.batch) {
           localStorage.setItem("userBatch", data.profile.batch);
+        } else {
+          localStorage.removeItem("userBatch");
         }
         setProfileData(data.profile);
       } else {
         alert(data.error || "Error updating profile");
       }
     } catch (error) {
-      alert("Error updating profile: " + error.message);
+      showAlert( "error", "Error", error.message || "Failed to update profile");
     } finally {
       setSaving(false);
     }
@@ -143,7 +161,7 @@ const Profile = () => {
           </h1>
         </div>
 
-        <form onSubmit={handleSubmit}>
+        <form>
           <DashboardCard>
             <h2 className="text-xl font-semibold mb-6" style={{ color: "var(--text-color)" }}>
               Profile Information

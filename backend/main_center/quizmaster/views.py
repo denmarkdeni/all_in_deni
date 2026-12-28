@@ -445,9 +445,16 @@ def start_quiz(request):
         attempt = QuizAttempt(
             student_username=username,
             quiz_id=quiz_id,
-            batch=user.batch or quiz.batch,
-            started_at=datetime.utcnow()
+            batch=user.batch or quiz.batch
         )
+        # Reset start time whenever the quiz is opened
+        attempt.started_at = datetime.utcnow()
+
+        # Reset previous attempt data
+        attempt.answers = []
+        attempt.submitted_at = None
+        attempt.time_taken_minutes = 0
+
         attempt.save()
     
     return Response({
