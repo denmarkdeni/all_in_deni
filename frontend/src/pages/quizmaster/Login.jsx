@@ -10,11 +10,14 @@ import { Link } from "react-router-dom";
 
 import api from "../../api/client";
 import { useAlert } from "../../context/AlertContext";
+import { useAuth } from "../../context/AuthContext";
 
 export default function Login() {
   const {showAlert} = useAlert();
+  const {login} = useAuth();
   const [form, setForm] = useState({ username: "", password: "" });
   const navigate = useNavigate();
+  const [submitting, setSubmitting] = useState(false);
   const theme = localStorage.getItem("theme") || "light";
 
   useEffect(() => {
@@ -27,25 +30,23 @@ export default function Login() {
 
   const handleSubmit = async (e) => {
     e.preventDefault();
-    try{
-      const response = await api.post('/quizmaster/login/', {
-        username: form.username,
-        password: form.password,
-      });
 
-      if (response.status >= 200 && response.status < 300) {
-        localStorage.setItem('username', response.data.username);
-        localStorage.setItem('role', response.data.role);
-        navigate('/quizmaster/dashboard');
-      } else {
-        showAlert("error","Etho Prechena", response.data.error);
-      }
+    if (submitting) return;
+
+    setSubmitting(true);
+    
+    try{
+
+      await login(form.username, form.password);
+      navigate('/quizmaster/dashboard',{replace: true});
+
     } catch (error) {
-      if (error.response && error.response.data?.error) {
-        showAlert("error","Etho Prechena", error.response.data.error);
-      } else {
-        showAlert("error","Etho Prechena", "Login panna mudila.");
-      }
+        const message =
+          error.response?.data?.message ||
+          error.response?.data?.detail ||
+          "Login failed. Please try again.";
+
+        showAlert("error", "Login Failed", message);
     }
   };
 

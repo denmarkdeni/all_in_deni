@@ -23,6 +23,18 @@ quizlist page should have the reusable same theme from our project.  --ok
 11. use creative messages , simple layout and design to use. 
 
 12. create a points options for students to motivate them.
+
+13. Quiz timer
+
+The code rejects late submissions. However, it doesn't automatically submit answers when the timer expires. You should implement that behaviour separately if you want automatic submission.
+
+14. Concurrent submissions
+
+Two simultaneous requests could potentially retrieve the same unfinished attempt before either saves it. MongoEngine's ordinary save() does not guarantee single-submission behaviour. Use an atomic conditional update or transaction-compatible design to prevent this.
+    
+15. Unanswered questions
+
+The current validation rejects negative answer indexes. If your React application uses -1 to represent unanswered questions, change the validation to allow -1, while still rejecting indexes outside the valid range.
 --------------------------------------------------------------
 
 Your Deployment Flow (React + Django + MongoDB)

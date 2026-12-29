@@ -43,15 +43,14 @@ const Register = () => {
         full_name: formData.full_name,
         username: formData.username,
         email: formData.email,
-        password: formData.password,
+        password: formData.password
       });
    
-      if (response.status >= 200 && response.status < 300) {
-        showAlert("success", "Magilchi 😊" , "Registration successful!", ()=>{navigate('/quizmaster/login')});
-      }
+      showAlert("success", "Magilchi 😊" , "Registration successful!", ()=>{navigate('/quizmaster/login')});
+      
     } catch (error) { 
       if (error.response) {
-        showAlert("error", "Etho Problem" , error.response.data?.detail);
+        showAlert("error", "Etho Problem" , error.response?.data?.error);
       } else {
         showAlert("error", "Etho Problem" , "Enna problem nu therila!");
       }

@@ -12,6 +12,8 @@ class User(Document):
     full_name = StringField()  # Full name of the user
     education = StringField()  # Education level/degree
     other_info = StringField()  # Additional information
+    points = IntField(default=0)  # Total points (10 per correct answer)
+    points_synced = BooleanField(default=False)
     created_at = DateTimeField(default=datetime.utcnow)
 
     def set_password(self, raw_password):
@@ -19,6 +21,17 @@ class User(Document):
 
     def check_password(self, raw_password):
         return check_password_hash(self.password, raw_password)
+
+    @property
+    def is_authenticated(self):
+        return True
+
+class RefreshSession(Document):
+    jti = StringField(required=True, unique=True)
+    user_id = StringField(required=True)
+    expires_at = DateTimeField(required=True)
+    revoked = BooleanField(default=False)
+    created_at = DateTimeField(default=datetime.utcnow)
 
 
 class Batch(Document):

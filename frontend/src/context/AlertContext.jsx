@@ -5,6 +5,13 @@ import React, {
     useCallback,
     useRef,
   } from "react";
+import {
+    FaCheckCircle,
+    FaExclamationCircle,
+    FaExclamationTriangle,
+    FaInfoCircle,
+    FaTimes,
+  } from "react-icons/fa";
   
 const AlertContext = createContext(null);
 
@@ -29,12 +36,21 @@ const showAlert = useCallback((type, title, message, onClose = null) => {
     setAlert({ type, title, message, onClose });
 }, []);
 
-const closeAlert = () => {
-    const callback = alert?.onClose;
-    setAlert(null);
-
-    if (callback) callback();
+const icons = {
+    success: <FaCheckCircle />,
+    error: <FaExclamationCircle />,
+    warning: <FaExclamationTriangle />,
+    info: <FaInfoCircle />,
 };
+
+const type = alert?.type || "info";
+
+const closeAlert = useCallback(() => {
+    const callback = alert?.onClose;
+
+    setAlert(null);
+    callback?.();
+}, [alert]);
 
 // Custom Confirmation Dialog
 const showConfirm = useCallback((title, message) => {
@@ -67,30 +83,39 @@ return (
 
     {/* Global Alert Dialog */}
     {alert && (
-        <div className="dialog-overlay">
-        <div className="dialog-box">
-            <h2>{alert.title}</h2>
-            <p>{alert.message}</p>
-
-            <button onClick={closeAlert}>
-            OK
-            </button>
-        </div>
+        <div className="alert-overlay">
+            <div className={`alert-dialog alert-${type}`}>
+                <button className="alert-close" onClick={closeAlert}>
+                    <FaTimes />
+                </button>
+        
+                <div className="alert-icon">
+                    {icons[type] || icons.info}
+                </div>
+        
+                <h2 className="alert-title">{alert.title}</h2>
+        
+                <p className="alert-message">{alert.message}</p>
+        
+                <button className="alert-button" onClick={closeAlert}>
+                    OK
+                </button>
+            </div>
         </div>
     )}
 
     {/* Global Confirmation Dialog */}
     {confirmation && (
-        <div className="dialog-overlay">
+        <div className="alert-overlay">
         <div
-            className="dialog-box"
+            className="alert-dialog"
             role="alertdialog"
             aria-modal="true"
             aria-labelledby="confirm-title"
         >
-            <h2 id="confirm-title">{confirmation.title}</h2>
+            <h2 className="alert-title">{confirmation.title}</h2>
 
-            <p>{confirmation.message}</p>
+            <p className="alert-message">{confirmation.message}</p>
 
             <div className="dialog-actions">
             <button

@@ -17,6 +17,9 @@ urlpatterns = [
     # Authentication
     path('register/', views.register_user, name='register'),
     path('login/', views.login_user, name='login'),
+    path('me/', views.current_user, name='current_user'),
+    path('logout/', views.logout_user, name='logout'),
+    path('refresh/', views.refresh_token, name='refresh_token'),
     
     # User Profile
     path('profile/', views.get_user_profile, name='get_user_profile'),
@@ -30,17 +33,26 @@ urlpatterns = [
     path('quizzes/', views.list_quizzes, name='list_quizzes'),
     path('quiz/create/', views.create_quiz, name='create_quiz'),
     
-    path('quiz/start/', views.start_quiz, name='start_quiz'),
-    path('quiz/submit/', views.submit_quiz, name='submit_quiz'),
+    path('start-quiz/', views.start_quiz, name='start_quiz'),
+    path('submit-quiz/', views.submit_quiz, name='submit_quiz'),
 
     path('quiz/<str:quiz_id>/get/', views.get_quiz, name='get_quiz'),
-    path('quiz/<str:quiz_id>/results/', views.get_quiz_results, name='get_quiz_results'),
+    path('quiz/<str:quiz_id>/update/', views.update_quiz, name='update_quiz'),
+    path('quiz/<str:quiz_id>/delete/', views.delete_quiz, name='delete_quiz'),
+    path('quiz-results/<str:quiz_id>/', views.get_quiz_results, name='get_quiz_results'),
+    
+    path('students/', views.list_students, name='list_students'),
+    path('students/<str:student_id>/', views.get_student, name='get_student'),
+    path('students/<str:student_id>/update/', views.update_student, name='update_student'),
+    path('students/<str:student_id>/delete/', views.delete_student, name='delete_student'),
     
     path('attempts/', views.get_student_attempts, name='get_student_attempts'),
-    path('results/student/', views.get_student_results, name='get_student_results'),
+    path('attempts/<str:attempt_id>/review/', views.review_attempt, name='review_attempt'),
+    path('student-results/', views.get_student_results, name='get_student_results'),
 
     # Batch-wise Results (Admin)
-    path('results/batch/', views.get_batch_results, name='get_batch_results'),
+    path('batch-results/', views.get_batch_results, name='get_batch_results'),
 
     path('dashboard/stats/',views.dashboard_stats,name='dashboard_stats'),
+    path('leaderboard/', views.get_leaderboard, name='get_leaderboard'),
 ]

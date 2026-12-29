@@ -12,6 +12,7 @@ https://docs.djangoproject.com/en/5.2/ref/settings/
 
 from pathlib import Path
 import os
+from datetime import timedelta
 from dotenv import load_dotenv  # pyright: ignore[reportMissingImports]
 load_dotenv()
 import mongoengine
@@ -139,3 +140,22 @@ STATIC_URL = 'static/'
 # https://docs.djangoproject.com/en/5.2/ref/settings/#default-auto-field
 
 DEFAULT_AUTO_FIELD = 'django.db.models.BigAutoField'
+
+# JWT AUTH
+
+JWT_SECRET_KEY = os.environ.get("JWT_SECRET_KEY")
+
+JWT_ALGORITHM = "HS256"
+
+JWT_ACCESS_TOKEN_LIFETIME = timedelta(minutes=15)
+
+JWT_REFRESH_TOKEN_LIFETIME = timedelta(days=7)
+
+REST_FRAMEWORK = {
+    "DEFAULT_AUTHENTICATION_CLASSES": [
+        "quizmaster.authentication.JWTAuthentication",
+    ],
+    "DEFAULT_PERMISSION_CLASSES": [
+        "rest_framework.permissions.IsAuthenticated",
+    ],
+}

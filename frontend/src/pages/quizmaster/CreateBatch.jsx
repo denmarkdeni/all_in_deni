@@ -1,89 +1,119 @@
-import React, { useState, useEffect } from "react";
+import React, { useState } from "react";
 import { useNavigate } from "react-router-dom";
 import DashboardCard from "../../components/dashboard/DashboardCard";
 import ActionButton from "../../components/dashboard/ActionButton";
 import { FaArrowLeft, FaSave, FaCalendar } from "react-icons/fa";
 import api from "../../api/client";
 import { useAlert } from "../../context/AlertContext";
+import { useAuth } from "../../context/AuthContext";
 
 const CreateBatch = () => {
   const navigate = useNavigate();
   const { showAlert } = useAlert();
-  const [username, setUsername] = useState("");
+  const { user, loading: authLoading } = useAuth();
+
   const [loading, setLoading] = useState(false);
+
   const [batchData, setBatchData] = useState({
     batch_code: "",
     name: "",
   });
 
-  useEffect(() => {
-    const user = localStorage.getItem("username");
-    const role = localStorage.getItem("role");
-    
-    if (!user || role?.toLowerCase() !== "admin") {
-      navigate("/quizmaster/dashboard");
-      return;
-    }
-    
-    setUsername(user);
-  }, [navigate]);
+  // Authentication and role check
+  if (authLoading) {
+    return <p>Loading...</p>;
+  }
+
+  if (!user || user.role?.toUpperCase() !== "ADMIN") {
+    navigate("/quizmaster/dashboard", { replace: true });
+    return null;
+  }
 
   const handleInputChange = (e) => {
     const { name, value } = e.target;
-    setBatchData({ ...batchData, [name]: value });
+
+    setBatchData((prev) => ({
+      ...prev,
+      [name]: value,
+    }));
   };
 
   const generateBatchCode = () => {
     const now = new Date();
     const year = now.getFullYear();
     const month = String(now.getMonth() + 1).padStart(2, "0");
+
     return `${year}-${month}`;
   };
 
   const generateBatchName = () => {
     const now = new Date();
-    const monthName = now.toLocaleString("en-US", { month: "long" });
-    const year = now.getFullYear();
-  
-    return `${monthName} ${year} Batch`;
+    const monthName = now.toLocaleString("en-US", {
+      month: "long",
+    });
+
+    return `${monthName} ${now.getFullYear()} Batch`;
   };
 
   const handleGenerateCode = () => {
-    setBatchData({ ...batchData, name:generateBatchName(), batch_code: generateBatchCode() });
+    setBatchData((prev) => ({
+      ...prev,
+      batch_code: generateBatchCode(),
+      name: generateBatchName(),
+    }));
   };
 
   const handleSubmit = async (e) => {
     e.preventDefault();
 
-    // Validation
-    if (!batchData.batch_code || !batchData.name) {
-      showAlert("warning", "Missing Fields", "Please fill in all required fields.");
+    if (!batchData.batch_code.trim() || !batchData.name.trim()) {
+      showAlert(
+        "warning",
+        "Missing Fields",
+        "Please fill in all required fields."
+      );
       return;
     }
 
-    // Validate batch code format (YYYY-MM)
-    const batchCodePattern = /^\d{4}-\d{2}$/;
+    const batchCodePattern = /^\d{4}-(0[1-9]|1[0-2])$/;
+
     if (!batchCodePattern.test(batchData.batch_code)) {
-      showAlert("error", "Invalid Batch Code", "Batch code must be in YYYY-MM format.");
+      showAlert(
+        "error",
+        "Invalid Batch Code",
+        "Batch code must be in YYYY-MM format."
+      );
       return;
     }
 
     setLoading(true);
 
     try {
-      await api.post("/quizmaster/batches/create/", batchData);
-  
+      await api.post("/quizmaster/batches/create/", {
+        batch_code: batchData.batch_code.trim(),
+        name: batchData.name.trim(),
+      });
+
       showAlert(
         "success",
         "Batch Created!",
         "Your new batch has been created successfully.",
         () => navigate("/quizmaster/dashboard")
       );
+
+      setBatchData({
+        batch_code: "",
+        name: "",
+      });
+
     } catch (error) {
       const message =
-        error.response?.data?.error || "Something went wrong while creating the batch.";
-  
+        error.response?.data?.error ||
+        error.response?.data?.message ||
+        "Something went wrong while creating the batch.";
+
       showAlert("error", "Creation Failed", message);
+
     } finally {
       setLoading(false);
     }
@@ -101,32 +131,37 @@ const CreateBatch = () => {
             <FaArrowLeft className="inline mr-2" />
             Back
           </ActionButton>
-          <h1 className="page-title">
-            Create New Batch
-          </h1>
+
+          <h1 className="page-title">Create New Batch</h1>
         </div>
 
         <form onSubmit={handleSubmit}>
           <DashboardCard>
-            <h2 className="text-xl font-semibold mb-6" style={{ color: "var(--text-color)" }}>
+            <h2
+              className="text-xl font-semibold mb-6"
+              style={{ color: "var(--text-color)" }}
+            >
               Batch Details
             </h2>
+
             <div className="space-y-6">
               <div>
                 <label className="field-label">
                   Batch Code *
                 </label>
+
                 <div className="field-inline">
                   <input
                     type="text"
                     name="batch_code"
                     value={batchData.batch_code}
                     onChange={handleInputChange}
-                    placeholder="YYYY-MM (e.g., 2024-01)"
+                    placeholder="YYYY-MM (e.g., 2026-01)"
                     required
-                    pattern="\d{4}-\d{2}"
+                    pattern="\d{4}-(0[1-9]|1[0-2])"
                     className="field"
                   />
+
                   <ActionButton
                     type="button"
                     variant="secondary"
@@ -137,8 +172,9 @@ const CreateBatch = () => {
                     Auto
                   </ActionButton>
                 </div>
+
                 <p className="field-help">
-                  Format: YYYY-MM (e.g., 2024-01 for January 2024)
+                  Format: YYYY-MM (e.g., 2026-01)
                 </p>
               </div>
 
@@ -146,17 +182,19 @@ const CreateBatch = () => {
                 <label className="field-label">
                   Batch Name *
                 </label>
+
                 <input
                   type="text"
                   name="name"
                   value={batchData.name}
                   onChange={handleInputChange}
-                  placeholder="e.g., January 2024 Batch"
+                  placeholder="e.g., January 2026 Batch"
                   required
                   className="field"
                 />
+
                 <p className="field-help">
-                  A descriptive name for this batch (e.g., "January 2024 Batch")
+                  A descriptive name for this batch.
                 </p>
               </div>
             </div>
@@ -164,15 +202,17 @@ const CreateBatch = () => {
 
           <div className="action-row mt-6">
             <ActionButton
+              type="button"
               variant="secondary"
               onClick={() => navigate("/quizmaster/dashboard")}
               className="flex-1"
+              disabled={loading}
             >
               Cancel
             </ActionButton>
+
             <ActionButton
               type="submit"
-              onClick={handleSubmit}
               className="flex-1"
               disabled={loading}
             >
@@ -187,4 +227,3 @@ const CreateBatch = () => {
 };
 
 export default CreateBatch;
-

@@ -623,44 +623,13 @@ select option {
   }
 }
 
-.dialog-overlay {
-  position: fixed;
-  inset: 0;
-  z-index: 9999;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  padding: 20px;
-  background: rgba(0, 0, 0, 0.55);
-}
-
-.dialog-box {
-  width: 100%;
-  max-width: 420px;
-  padding: 24px;
-  border-radius: 12px;
-  background: var(--card-bg, white);
-  color: var(--text-color, #222);
-  box-shadow: 0 10px 35px rgba(0, 0, 0, 0.2);
-}
-
-.dialog-box h2 {
-  font-size: 20px;
-  font-weight: 600;
-  margin-bottom: 12px;
-}
-
-.dialog-box p {
-  margin-bottom: 20px;
-}
-
 .dialog-actions {
   display: flex;
   justify-content: flex-end;
   gap: 12px;
 }
 
-.dialog-box button {
+.dialog-actions button {
   padding: 9px 18px;
   border-radius: 6px;
   cursor: pointer;
@@ -668,7 +637,7 @@ select option {
   color: white;
 }
 
-.dialog-box button:first-child {
+.dialog-actions button:first-child {
   background: #6b7280;
 }
 
