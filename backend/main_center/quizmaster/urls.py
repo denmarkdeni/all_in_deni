@@ -28,6 +28,9 @@ urlpatterns = [
     # Batch Management
     path('batches/', views.list_batches, name='list_batches'),
     path('batches/create/', views.create_batch, name='create_batch'),
+    path('batches/<str:batch_code>/', views.get_batch, name='get_batch'),
+    path('batches/<str:batch_code>/update/', views.update_batch, name='update_batch'),
+    path('batches/<str:batch_code>/delete/', views.delete_batch, name='delete_batch'),
     
     # Quiz Management
     path('quizzes/', views.list_quizzes, name='list_quizzes'),

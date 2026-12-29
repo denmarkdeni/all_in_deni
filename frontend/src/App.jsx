@@ -4,6 +4,8 @@ import Register from "./pages/quizmaster/Register";
 import Login from "./pages/quizmaster/Login";
 import QuizDashboard from "./pages/quizmaster/QuizDashboard";
 import CreateBatch from "./pages/quizmaster/CreateBatch";
+import ManageBatches from "./pages/quizmaster/ManageBatches";
+import EditBatch from "./pages/quizmaster/EditBatch";
 import CreateQuiz from "./pages/quizmaster/CreateQuiz";
 import EditQuiz from "./pages/quizmaster/EditQuiz";
 import QuizList from "./pages/quizmaster/QuizList";
@@ -35,6 +37,8 @@ function App() {
           <Route path="/quizmaster/home" element={<QuizDashboard />} />
           <Route path="/quizmaster/dashboard" element={<QuizDashboard />} />
           <Route path="/quizmaster/create-batch" element={<CreateBatch />} />
+          <Route path="/quizmaster/batches" element={<ManageBatches />} />
+          <Route path="/quizmaster/batches/:batchCode/edit" element={<EditBatch />} />
           <Route path="/quizmaster/create-quiz" element={<CreateQuiz />} />
           <Route path="/quizmaster/quiz/:quizId/edit" element={<EditQuiz />} />
           <Route path="/quizmaster/quizzes" element={<QuizList />} />

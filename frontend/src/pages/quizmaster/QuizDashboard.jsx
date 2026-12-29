@@ -97,20 +97,14 @@ const QuizDashboard = () => {
   const adminActions = [
     {
       icon: <FaLayerGroup />,
-      title: "Create Batch",
-      description: "Create a new student batch",
-      onClick: () => navigate("/quizmaster/create-batch"),
+      title: "Manage Batches",
+      description: "Create, edit, or delete student batches",
+      onClick: () => navigate("/quizmaster/batches"),
     },
     {
       icon: <FaBook />,
-      title: "Create Quiz",
-      description: "Create a new quiz for students",
-      onClick: () => navigate("/quizmaster/create-quiz"),
-    },
-    {
-      icon: <FaUsers />,
       title: "Manage Quizzes",
-      description: "Edit, delete, and manage quizzes",
+      description: "Create, edit, or delete quizzes",
       onClick: () => navigate("/quizmaster/quizzes"),
     },
     {

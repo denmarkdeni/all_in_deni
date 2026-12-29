@@ -318,6 +318,83 @@ def create_batch(request):
     return Response(serializer.errors, status=status.HTTP_400_BAD_REQUEST)
 
 
+@api_view(['GET'])
+@permission_classes([IsAdminRole])
+def get_batch(request, batch_code):
+    """Get a single batch (Admin only)."""
+    batch = Batch.objects(batch_code=batch_code, is_active=True).first()
+    if not batch:
+        return Response(
+            {'error': 'Batch not found'},
+            status=status.HTTP_404_NOT_FOUND
+        )
+    return Response({"success": True, "batch": BatchSerializer(batch).data})
+
+
+@api_view(['PUT', 'PATCH'])
+@permission_classes([IsAdminRole])
+def update_batch(request, batch_code):
+    """Update a batch (Admin only)."""
+    batch = Batch.objects(batch_code=batch_code, is_active=True).first()
+    if not batch:
+        return Response(
+            {'error': 'Batch not found'},
+            status=status.HTTP_404_NOT_FOUND
+        )
+
+    new_name = (request.data.get('name') or '').strip()
+    new_code = (request.data.get('batch_code') or batch.batch_code).strip()
+
+    if not new_name or not new_code:
+        return Response(
+            {'error': 'Batch code and name are required'},
+            status=status.HTTP_400_BAD_REQUEST
+        )
+
+    if new_code != batch.batch_code:
+        if Batch.objects(batch_code=new_code).first():
+            return Response(
+                {'error': 'Batch with this code already exists'},
+                status=status.HTTP_400_BAD_REQUEST
+            )
+        old_code = batch.batch_code
+        batch.batch_code = new_code
+        batch.name = new_name
+        batch.save()
+        User.objects(batch=old_code).update(set__batch=new_code)
+        Quiz.objects(batch=old_code).update(set__batch=new_code)
+        QuizAttempt.objects(batch=old_code).update(set__batch=new_code)
+    else:
+        batch.name = new_name
+        batch.save()
+
+    return Response({
+        "success": True,
+        "message": "Batch updated successfully",
+        "batch": BatchSerializer(batch).data,
+    })
+
+
+@api_view(['DELETE'])
+@permission_classes([IsAdminRole])
+def delete_batch(request, batch_code):
+    """Soft-delete a batch (Admin only)."""
+    batch = Batch.objects(batch_code=batch_code, is_active=True).first()
+    if not batch:
+        return Response(
+            {'error': 'Batch not found'},
+            status=status.HTTP_404_NOT_FOUND
+        )
+
+    batch.is_active = False
+    batch.save()
+
+    return Response({
+        "success": True,
+        "message": "Batch deleted successfully",
+    })
+
+
 # ==================== QUIZ MANAGEMENT (ADMIN) ====================
 
 @api_view(['POST'])

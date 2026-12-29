@@ -10,6 +10,7 @@ import {
   FaCalendar,
   FaEdit,
   FaTrash,
+  FaPlus,
 } from "react-icons/fa";
 import api from "../../api/client";
 import { useAlert } from "../../context/AlertContext";
@@ -188,6 +189,17 @@ const QuizList = () => {
           <h1 className="page-title">
             {isAdmin ? "Manage Quizzes" : "Available Quizzes"}
           </h1>
+
+          {isAdmin && (
+            <ActionButton
+              variant="secondary"
+              onClick={() => navigate("/quizmaster/create-quiz")}
+              className="w-auto shrink-0"
+            >
+              <FaPlus className="inline mr-2" />
+              Create Quiz
+            </ActionButton>
+          )}
         </div>
 
         {/* Admin Batch Filter */}
